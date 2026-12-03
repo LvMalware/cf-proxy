@@ -18,8 +18,10 @@ export default {
             const websocket = new WebSocketPair();
             const [client, server] = Object.values(websocket);
 
+            /* Opt back to arrayBuffer (ref. https://developers.cloudflare.com/changelog/post/2026-04-21-websocket-standard-binary-type/ ) */
+            server.binaryType = "arraybuffer";
             server.accept();
-            server.addEventListener('message', e => e.data.arrayBuffer().then( buf => writer.write(buf) ));
+            server.addEventListener('message', e => writer.write(e.data));
 
             target.readable.pipeTo(new WritableStream({
                 write(chunk) {
